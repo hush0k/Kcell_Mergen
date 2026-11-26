@@ -2,6 +2,7 @@ import { apiRequest, ApiError } from "@/api/client";
 import { apiEndpoints } from "@/api/endpoints";
 import { API_URL } from "@/api/config";
 import { tokenStorage } from "@/api/token-storage";
+import { DEMO_MODE, demoDownload, demoOpenFile } from "@/api/demo";
 import type {
     ApiRecord,
     CurrentUser,
@@ -273,6 +274,7 @@ export const api = {
       }),
     // Fetches the generated file as a blob (with auth header) and triggers a browser download.
     download: async (id: number, filename?: string) => {
+      if (DEMO_MODE) return demoDownload(filename ?? `tele2_${id}.csv`);
       const accessToken = tokenStorage.getAccessToken();
       const response = await fetch(`${API_URL}${apiEndpoints.tele2.download(id)}`, {
         headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : undefined,
@@ -406,6 +408,7 @@ export const api = {
             // Fetches the file as a blob (with auth header) and opens it in a new tab for inline preview,
             // avoiding both a download prompt and an unauthenticated direct link.
             openFile: async (noteId: Id, attachmentId: Id) => {
+                if (DEMO_MODE) return demoOpenFile();
                 const accessToken = tokenStorage.getAccessToken();
                 const response = await fetch(
                     `${API_URL}${apiEndpoints.meNote.attachmentFile(Number(noteId), Number(attachmentId))}`,
@@ -461,6 +464,7 @@ export const api = {
             filename: string,
             params?: { start_time?: string; end_time?: string },
         ) => {
+            if (DEMO_MODE) return demoDownload(filename);
             const searchParams = new URLSearchParams();
             if (params?.start_time) searchParams.set("start_time", params.start_time);
             if (params?.end_time) searchParams.set("end_time", params.end_time);
@@ -507,6 +511,7 @@ export const api = {
             },
             filename = "number_information.xlsx",
         ) => {
+            if (DEMO_MODE) return demoDownload(filename);
             const accessToken = tokenStorage.getAccessToken();
             const response = await fetch(`${API_URL}${apiEndpoints.numberInformation.getInfoBulk}`, {
                 method: "POST",

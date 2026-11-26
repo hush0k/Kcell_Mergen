@@ -30,6 +30,7 @@ jobs:
         working-directory: frontend
         env:
           VITE_BASE_PATH: /${{ github.event.repository.name }}/
+          VITE_DEMO_MODE: "true"
         run: |
           npm ci
           npx vite build

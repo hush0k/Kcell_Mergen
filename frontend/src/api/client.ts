@@ -1,6 +1,7 @@
 import { API_URL } from "@/api/config";
 import { apiEndpoints } from "@/api/endpoints";
 import { tokenStorage } from "@/api/token-storage";
+import { DEMO_MODE, demoRequest } from "@/api/demo";
 import type { TokenResponse } from "@/types/api";
 
 export class ApiError extends Error {
@@ -107,6 +108,10 @@ export async function apiRequest<T>(
     retryOnUnauthorized = true,
     ...rest
   } = options;
+
+  if (DEMO_MODE) {
+    return (await demoRequest(endpoint, method, body)) as T;
+  }
 
   const requestHeaders = new Headers(headers);
 

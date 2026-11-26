@@ -2,6 +2,7 @@ import { API_WS_URL } from "@/api/config";
 import { apiEndpoints } from "@/api/endpoints";
 import { tokenStorage } from "@/api/token-storage";
 import { refreshAccessToken } from "@/api/client";
+import { DEMO_MODE } from "@/api/demo";
 
 const BASE_RECONNECT_DELAY_MS = 1000;
 const MAX_RECONNECT_DELAY_MS = 30000;
@@ -32,6 +33,8 @@ class MeNoteSocket {
     }
 
     connect(): void {
+        if (DEMO_MODE) return;
+
         if (
             this.socket?.readyState === WebSocket.OPEN ||
             this.socket?.readyState === WebSocket.CONNECTING

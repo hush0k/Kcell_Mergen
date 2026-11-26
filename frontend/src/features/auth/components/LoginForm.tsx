@@ -5,6 +5,7 @@ import { ApiError } from "@/api/client"
 import { useState } from "react"
 import { EyeClosed, Eye } from 'lucide-react';
 import { Button } from  '@/components/Button'
+import { DEMO_MODE } from "@/api/demo"
 
 interface FormError {
     username?: string
@@ -139,7 +140,20 @@ export function LoginForm() {
                         type="submit"
                         disabled={loading}
                     />
+                    {DEMO_MODE && (
+                        <Button
+                            text="Войти в демо-режим"
+                            type="button"
+                            variant="outline"
+                            disabled={loading}
+                            onClick={() => { setUsername("demo"); setPassword("demo"); handleLogin(); }}
+                        />
+                    )}
                 </form>
+
+                {DEMO_MODE && (
+                    <p className="text-mg-text-3 text-xs mt-4">Демо-версия: бэкенд не подключён, все данные вымышленные.</p>
+                )}
 
                 <p className="text-mg-text-3 text-xs font-light mt-6">© 2026 АО Kcell · Внутренний инструмент Mergen</p>
             </div>

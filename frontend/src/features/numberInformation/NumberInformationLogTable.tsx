@@ -30,7 +30,7 @@ export function NumberInformationLogTable({ logs }: NumberInformationLogTablePro
                                 <button
                                     type="button"
                                     className="text-mg-purple text-sm font-semibold hover:underline"
-                                    onClick={() => window.open(`/numberInformation/sql/${log.id}`, "_blank")}
+                                    onClick={() => window.open(`${import.meta.env.BASE_URL}numberInformation/sql/${log.id}`, "_blank")}
                                 >
                                     Посмотреть SQL запрос
                                 </button>
