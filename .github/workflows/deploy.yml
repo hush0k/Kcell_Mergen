@@ -1,0 +1,72 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Build frontend
+        working-directory: frontend
+        env:
+          VITE_BASE_PATH: /${{ github.event.repository.name }}/
+        run: |
+          npm ci
+          npx vite build
+          cp dist/index.html dist/404.html
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Install libmagic
+        run: sudo apt-get update && sudo apt-get install -y libmagic1
+
+      - name: Export OpenAPI schema
+        working-directory: backend
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: ci
+          POSTGRES_HOST: localhost
+          POSTGRES_PORT: "5432"
+          SECRET_KEY: ci
+          ALGORITHM: HS256
+          MFS_DATABASE_URL: postgresql+asyncpg://ci:ci@localhost:5432/ci
+        run: |
+          uv sync --python 3.14 --no-dev
+          mkdir -p ../frontend/dist/swagger
+          uv run --no-dev python -c "import json; from main import app; json.dump(app.openapi(), open('../frontend/dist/swagger/openapi.json', 'w'), ensure_ascii=False)"
+          cp ../.github/swagger/index.html ../frontend/dist/swagger/index.html
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: frontend/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

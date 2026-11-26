@@ -201,3 +201,4 @@ build/
 
 #attachments
 storage/attachments/
+!frontend/src/lib/
