@@ -55,8 +55,9 @@ export function Sidebar() {
             </div>
             <div className={"px-3 bg-mg-surface"}>
                 <Button
-                    text={"Mergen Note"}
-                    icon={<PiNotePencilFill size={14}/>}
+                    text={collapsed ? undefined : "Mergen Note"}
+                    title={"Mergen Note"}
+                    icon={<PiNotePencilFill size={collapsed ? 18 : 14}/>}
                     size={"md"}
                     variant={"outline"}
                     className={"border-mg-purple border rounded-lg text-mg-purple text-lg py-2 whitespace-nowrap"}
